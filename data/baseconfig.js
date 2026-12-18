@@ -33,6 +33,15 @@ export function RefreshWifiAPs(id) {
   global.requestData(data);
 }
 
+export function OLED_ReInit() {
+  global.setResponse(true, "Reinitializing OLED ...");
+  var data = {};
+  data['cmd'] = {};
+  data['cmd']['action'] = "OLED";
+  data['cmd']['subaction'] = "reinit";
+  global.requestData(data);
+}
+
 // ************************************************
 function MyCallback() {
   global.CreateSelectionListFromInputField('input[type=number][id^=GpioPin]', [gpio], JSON.parse(gpio_disabled));

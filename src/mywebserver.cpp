@@ -65,6 +65,12 @@ MyWebServer::MyWebServer(fs::LittleFSFS& sysFS, fs::LittleFSFS& configFS, AsyncW
   }
 }
 
+#ifdef USE_OLED
+void MyWebServer::SetOled(OLED* oled) {
+  this->oled = oled;  
+}
+#endif
+
 void MyWebServer::onImprovWiFiConnectedCb(const char *ssid, const char *password) {
   server->begin();
   Config->logN(1, "WebServer has been started now ...");
@@ -315,6 +321,14 @@ void MyWebServer::processCommand(JsonDocument& ret, String& jsonStr, uint32_t cl
     if(action && action == "handlefiles") {
       fsfiles->HandleRequest(ret);
     }
+
+    #ifdef USE_OLED
+      if (oled && action && action == "oled") {
+        if (subaction && subaction == "reinit") {
+          oled->reinit();
+        }
+      }
+    #endif
      
     #ifdef USE_ADS1115
     if (action && action == "sensor") {
@@ -541,7 +555,7 @@ void MyWebServer::GetInitDataStatus(JsonDocument& json) {
   json["response"]["text"] = "successful";
 }
 
-#ifdef USE_FLOWCONTROL
+#ifdef USE_DOIF
 void MyWebServer::DoIfOnMqttMessage(String& topic, String& msg) {
   doif->onMqttMessage(VStruct, topic, msg);
 }

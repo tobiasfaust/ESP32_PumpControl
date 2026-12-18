@@ -48,7 +48,8 @@ class BaseConfig {
     const uint8_t&  GetPin1Wire()      const {return pin_1wire;}
     const uint8_t&  GetI2cOLED()     const {return i2caddress_oled;}
     const bool&     EnabledOled()    const {return enable_oled;}
-    const uint8_t&  GetOledType()   const {return oled_type;}
+    const uint8_t&  GetOledType()    const {return oled_type;}
+    const bool&     GetOledFlipVertically() const {return oled_flipvertically;}
     const bool&     Enabled1Wire()    const {return enable_1wire;}
     const String&   GetMqttServer()  const {return mqtt_server;}
     const uint8_t*  GetWifiBSSID()   const {return wifibssid;}
@@ -93,6 +94,7 @@ class BaseConfig {
     uint8_t   pin_1wire;
     bool      enable_oled;
     uint8_t   oled_type;
+    bool      oled_flipvertically; // false=0°, true=180°
     bool      enable_1wire;
     uint8_t   i2caddress_oled;
     bool      enable_3wege; // wechsel Regen- /Trinkwasser

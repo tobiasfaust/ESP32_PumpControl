@@ -14,6 +14,7 @@ BaseConfig::BaseConfig(fs::LittleFSFS& configFS) :
   pin_1wire(0),
   enable_oled(false),
   oled_type(0),
+  oled_flipvertically(false), // false=0°, true=180°
   enable_1wire(false),
   i2caddress_oled(60), //0x3C;
   enable_3wege(false),
@@ -73,6 +74,7 @@ void BaseConfig::LoadJsonConfig() {
           if (elem["sel_3wege"])        { if (strcmp(elem["sel_3wege"], "none")==0) { this->enable_3wege=false;} else {this->enable_3wege=true;}}
           if (elem["i2coled"])          { this->i2caddress_oled = strtoul(elem["i2coled"], NULL, 16);} // hex convert to dec    
           if (elem["oled_type"])        { this->oled_type = elem["oled_type"].as<int>();} 
+          if (elem["oled_flipvertically"]) { this->oled_flipvertically = (elem["oled_flipvertically"].as<String>() == "true"); }
           if (elem["ventil3wege_port"]) { this->ventil3wege_port = elem["ventil3wege_port"].as<int>();}
           if (elem["serial_rx"])        { this->serial_rx = (elem["serial_rx"].as<int>()) - 200;}
           if (elem["serial_tx"])        { this->serial_tx = (elem["serial_tx"].as<int>()) - 200;}
@@ -238,6 +240,7 @@ void BaseConfig::GetInitData(JsonDocument& json) {
     json["data"]["sel_oled1"] = ((this->enable_oled)?0:1);
     json["data"]["sel_oled2"] = ((this->enable_oled)?1:0);
     json["data"]["i2caddress_oled"] = i2caddress_oled_hex.str();
+    json["data"]["oled_rotation"] = this->oled_flipvertically?"true":"false";
 
     json["data"]["oled_rows"].to<JsonArray>();
     json["data"]["oled_rows"][0]["oled_row"].to<JsonObject>();
@@ -253,6 +256,7 @@ void BaseConfig::GetInitData(JsonDocument& json) {
     json["data"]["tr_oledSelect"]["className"] = "hide";
     json["data"]["oled_0"]["className"] = "hide";
     json["data"]["oled_1"]["className"] = "hide";
+    json["data"]["oled_2"]["className"] = "hide";
   #endif
 
   json["data"]["sel_3wege_0"] = ((this->enable_3wege)?0:1);

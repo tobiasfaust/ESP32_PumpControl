@@ -2,20 +2,30 @@
 
 OLED::OLED() : enabled(false) {};
 
-void OLED::init(uint8_t sda, uint8_t scl, uint8_t i2cAddress) {
+void OLED::init(uint8_t sda, uint8_t scl, uint8_t i2cAddress, uint8_t type, bool flipvertically) {
   
   this->SensorLevel = 0;
   this->pin_sda = sda;
   this->pin_scl = scl;
   this->i2cAddress = i2cAddress;
-  this->type = Config->GetOledType();
+  this->flipvertically = flipvertically;
+  this->type = type;
 
   Config->logN(4, "Starting OLED: I2c: 0x%02X, SDA: %d, SCL: %d, Type: %d )", this->i2cAddress, this->pin_sda, pin_scl, this->type);
   
+  // wenn ssd schon vorher initialisiert wurde, zerstoere das object zuerst, damit es neu mit den neuen Parametern initialisiert werden kann
+  if (this->ssd) {
+    delete this->ssd;
+    this->ssd = nullptr;
+  }
   ssd = new OLEDWrapper(this->pin_sda, this->pin_scl, this->i2cAddress);
   
   if (this->ssd->init()) {
-    this->ssd->flipScreenVertically();
+    if(this->flipvertically) {
+      this->ssd->flipScreenVertically();
+      Config->logN(4, "OLED flipped vertically");
+    }
+    this->UpdateAll();
     Config->logN(3, "OLED Ready");
   } else {
     Config->logN(1, "OLED failed to initialize");
@@ -30,15 +40,20 @@ void OLED::Enable(bool e) {
 
 void OLED::loop() {
   if (Config->EnabledOled() != this->GetEnabled()) {
-    if (Config->EnabledOled()) this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED());
-    this->Enable(Config->EnabledOled());
+    if (Config->EnabledOled()) this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
   }
 
   if (this->type != Config->GetOledType()) {
-     this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED());
-     this->type = Config->GetOledType();
+     this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
   }
 
+  if (this->flipvertically != Config->GetOledFlipVertically()) {
+     this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
+  }
+}
+
+void OLED::reinit() {
+  this->init(this->pin_sda, this->pin_scl, this->i2cAddress, this->type, this->flipvertically);
 }
 
 void OLED::SetIP(String ip) {

@@ -119,7 +119,7 @@ void setup() {
 
   #ifdef USE_OLED
     oled = new OLED();    
-    if (Config->EnabledOled() ) oled->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED());
+    if (Config->EnabledOled() ) oled->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
     oled->Enable(Config->EnabledOled());
   #endif
 

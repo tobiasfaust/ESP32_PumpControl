@@ -1,3 +1,7 @@
+Release 3.2.2:
+  - feature: add possibility to reinitialize OLED with new settings without rebooting the device
+  - feature: add possibility to flip OLED display vertically for better mounting options
+  
 Release 3.2.1:
   - fix blocking wifi device in ImprovLib: update Wifi credentials if current credentials are not working anymore
   - feature: measure ADS1115 based moisture every 5min, add measure request button in webui

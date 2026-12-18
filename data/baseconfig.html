@@ -9,9 +9,10 @@
     <script language='javascript' type='module' src='./Javascript.js'></script>
     <script language='javascript' type='module' src='./baseconfig.js'></script>
     <script type='module'>
-      import { init, RefreshWifiAPs } from './baseconfig.js';
+      import { init, RefreshWifiAPs, OLED_ReInit } from './baseconfig.js';
       import { onSubmit, radioselection, initDataValues } from './Javascript.js';
       window.RefreshWifiAPs = RefreshWifiAPs;
+      window.OLED_ReInit = OLED_ReInit;
       window.onSubmit = onSubmit;
       window.radioselection = radioselection;
       window.initDataValues = initDataValues;
@@ -175,12 +176,12 @@
             <tr id="tr_oledSelect">
               <td colspan='2'>
                 <div class='inline'>
-                  <input type='radio' id='sel_oled1' name='sel_oled' value='none' onclick="radioselection([],['oled_0','oled_1'])"/>
+                  <input type='radio' id='sel_oled1' name='sel_oled' value='none' onclick="radioselection([],['oled_0','oled_1','oled_2'])"/>
                   <label for='sel_oled1'>kein OLED</label>
                 </div>
             
                 <div class='inline'>
-                  <input type='radio' id='sel_oled2' name='sel_oled' value='oled' onclick="radioselection(['oled_0','oled_1'],[])"/>
+                  <input type='radio' id='sel_oled2' name='sel_oled' value='oled' onclick="radioselection(['oled_0','oled_1','oled_2'],[])"/>
                   <label for='sel_oled2'>mit OLED</label>
                 </div>
               </td>
@@ -199,6 +200,19 @@
                     <option id='oled_row'></option>
                   </template>
                 </select>  
+              </td>
+            </tr>
+
+            <tr id="oled_2">
+              <td>
+                OLED Rotation
+                <a href='#' onclick="OLED_ReInit()" class='ButtonRefresh'>&#8634;</a>
+              </td>
+              <td>
+                <select name='oled_flipvertically' id='oled_flipvertically' size='1' style='width: 10em'>
+                  <option value='false'>0°</option>
+                  <option value='true'>180°</option>
+                </select>
               </td>
             </tr>
           

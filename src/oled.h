@@ -37,7 +37,7 @@ class OLED {
   public:
     OLED();
     void      loop();
-    void      init(uint8_t sda, uint8_t scl, uint8_t i2cAddress);
+    void      init(uint8_t sda, uint8_t scl, uint8_t i2cAddress, uint8_t type, bool flipvertically);
     
     void      SetLevel(uint8_t Level);
     void      SetDeviceName(String s);
@@ -47,6 +47,7 @@ class OLED {
     void      SetRSSI(int rssi);
     void      SetWiFiConnected(bool c);
     void      SetMqttConnected(bool c);
+    void      reinit();
     
     const bool& GetEnabled() const {return enabled;}
     
@@ -59,6 +60,7 @@ class OLED {
     int       rssi;
     bool      WiFiConnected;
     bool      MqttConnected;
+    bool      flipvertically;
     
     uint8_t   pin_sda;
     uint8_t   pin_scl;

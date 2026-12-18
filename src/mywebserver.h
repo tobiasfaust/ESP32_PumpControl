@@ -25,6 +25,10 @@
   #include "flowercare.h"
 #endif
 
+#ifdef USE_OLED
+  #include "oled.h"
+#endif
+
 extern sensor* LevelSensor;
 extern valveStructure* VStruct;
 extern valveRelation* ValveRel;
@@ -49,6 +53,10 @@ class MyWebServer {
     #ifdef USE_DOIF
       void  DoIfOnMqttMessage(String& topic, String& msg);
     #endif
+
+    #ifdef USE_OLED
+      void    SetOled(OLED* oled);
+    #endif
     
   private:
 
@@ -68,6 +76,10 @@ class MyWebServer {
     #ifdef USE_DOIF
       doIf* doif;
       void      flowControlGetValuesCallback(JsonDocument& json, uint32_t wsclient_id);
+    #endif
+
+    #ifdef USE_OLED
+      OLED*    oled;
     #endif
 
     #ifdef USE_FLOWERCARE
