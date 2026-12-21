@@ -12,6 +12,7 @@ on:
       - prelive
       - development
     paths:
+      - 'platformio.ini'
       - '**.cpp'
       - '**.h'
       - '**.yml'

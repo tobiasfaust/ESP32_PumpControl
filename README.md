@@ -12,3 +12,7 @@
 
 
 Beschreibung siehe Wiki: https://github.com/tobiasfaust/ESP32_PumpControl/wiki
+
+Die Variante `firmware_ESP32-Flowercare` verwendet `espressif32@6.12.0`,
+damit die Firmware in die bestehenden OTA-Partitionen passt. Die übrigen
+ESP32-Varianten verwenden weiterhin `espressif32@9.0.0`.
