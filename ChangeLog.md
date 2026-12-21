@@ -1,6 +1,7 @@
 Release 3.2.2:
   - feature: add possibility to reinitialize OLED with new settings without rebooting the device
   - feature: add possibility to flip OLED display vertically for better mounting options
+  - bugfix: update Ethernet configuration handling for ESP32 compatibility
   
 Release 3.2.1:
   - fix blocking wifi device in ImprovLib: update Wifi credentials if current credentials are not working anymore

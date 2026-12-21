@@ -50,8 +50,8 @@ MQTT::MQTT(const char* MqttServer, uint16_t MqttPort, String MqttBasepath, Strin
 
   improvSerial.setBSSID(Config->GetWifiBSSID());
 
+  #if defined(ESP32) && CONFIG_ETH_USE_ESP32_EMAC
   if (Config->GetUseETH()) {
-    #ifdef ESP32
       eth_shield_t* shield = this->GetEthShield(Config->GetLANBoard());
      
       // reserve all ETH pins
@@ -75,9 +75,14 @@ MQTT::MQTT(const char* MqttServer, uint16_t MqttPort, String MqttBasepath, Strin
         #endif
 
       this->WaitForConnect();
-    #endif
 
   } else {
+  #else
+  if (Config->GetUseETH()) {
+    Config->logN(1, "Configured RMII Ethernet is not supported on this chip; using WiFi");
+  }
+  {
+  #endif
     // use Wifi
     Config->disabledGPIO.deleteAll(BaseConfig::GpioIdentifier::ETH); // free all ETH pins
     improvSerial.ConnectToWifi();
@@ -178,6 +183,7 @@ void MQTT::WifiOnEvent(WiFiEvent_t event) {
         case ARDUINO_EVENT_WIFI_STA_GOT_IP6:
             Config->logN(1, "STA IPv6 is preferred");
             break;
+        #if CONFIG_ETH_USE_ESP32_EMAC
         case ARDUINO_EVENT_ETH_GOT_IP6:
             Config->logN(1, "Ethernet IPv6 is preferred");
             break;
@@ -206,6 +212,7 @@ void MQTT::WifiOnEvent(WiFiEvent_t event) {
               this->ConnectStatusWifi = true;
             }
             break;
+        #endif
         default: break;
     }
 }
@@ -214,6 +221,7 @@ void MQTT::WifiOnEvent(WiFiEvent_t event) {
 /*######################################
 return LanShield parameter tuple 
 ########################################*/
+#if (defined(ESP32) && CONFIG_ETH_USE_ESP32_EMAC) || defined(ESP8266)
 eth_shield_t* MQTT::GetEthShield(String ShieldName) {
   for (uint8_t i = 0; i < this->lan_shields.size(); i++) {
     if (this->lan_shields.at(i).name == ShieldName) {
@@ -223,6 +231,7 @@ eth_shield_t* MQTT::GetEthShield(String ShieldName) {
   }
   return &this->lan_shields.at(0);
 }
+#endif
 
 void MQTT::WaitForConnect() {
   while (!this->ConnectStatusWifi) {

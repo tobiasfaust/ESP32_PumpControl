@@ -26,7 +26,7 @@
 #endif
 
 
-#ifdef ESP32
+#if defined(ESP32) && CONFIG_ETH_USE_ESP32_EMAC
 
   struct eth_shield_t {
   String name;
@@ -63,7 +63,7 @@
 #endif
 
 class MQTT: PubSubClient {
-  #ifdef ESP32
+  #if defined(ESP32) && CONFIG_ETH_USE_ESP32_EMAC
     std::vector<eth_shield_t> lan_shields = {
         {"WT32-ETH01", 1, 16, 23, 18, ETH_PHY_LAN8720, ETH_CLOCK_GPIO0_IN, {16, 23, 18, 19, 21, 22}}
         //{"TTGO T-ETH", 0, 0, 23, 18, ETH_PHY_LAN8720, ETH_CLOCK_GPIO0_IN, {2, 4, 15}},
@@ -125,7 +125,9 @@ class MQTT: PubSubClient {
 
     void              WaitForConnect();
     void              onImprovWiFiErrorCb(ImprovTypes::Error err);
+  #if (defined(ESP32) && CONFIG_ETH_USE_ESP32_EMAC) || defined(ESP8266)
     eth_shield_t*     GetEthShield(String ShieldName);
+  #endif
 };
 
 #endif  // MQTT_H_
