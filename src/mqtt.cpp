@@ -246,10 +246,10 @@ void MQTT::reconnect() {
 
   if (Config->UseRandomMQTTClientID()) {
     Config->logN(1, "Using random MQTT ClientID");
-    snprintf (topic, sizeof(topic), "%s-%08X-%s", this->mqtt_root.c_str(), ESP_getChipId(), String(random(0xffff)).c_str());
+    snprintf (topic, sizeof(topic), "%s-%08lX-%s", this->mqtt_root.c_str(), static_cast<unsigned long>(ESP_getChipId()), String(random(0xffff)).c_str());
   } else {
     Config->logN(1, "Using fixed MQTT ClientID");
-    snprintf (topic, sizeof(topic), "%s-%08X", this->mqtt_root.c_str(), ESP_getChipId());
+    snprintf (topic, sizeof(topic), "%s-%08lX", this->mqtt_root.c_str(), static_cast<unsigned long>(ESP_getChipId()));
   }
 
   Config->logN(1, "Attempting MQTT connection as %s at %s:%d", topic, Config->GetMqttServer().c_str(), Config->GetMqttPort());
@@ -318,9 +318,9 @@ void MQTT::Publish_String(const char* subtopic, String value, bool fulltopic) {
 
 String MQTT::getTopic(String subtopic, bool fulltopic) {
   if (!fulltopic) {
-    return std::move((this->mqtt_basepath.length()>0?this->mqtt_basepath + "/":"") + this->mqtt_root +  "/" + subtopic);
+    return (this->mqtt_basepath.length()>0?this->mqtt_basepath + "/":"") + this->mqtt_root +  "/" + subtopic;
   }
-  return std::move(subtopic);
+  return subtopic;
 }
 
 void MQTT::Publish_State(bool debug) {

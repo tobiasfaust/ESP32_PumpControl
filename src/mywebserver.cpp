@@ -1,10 +1,10 @@
 #include "mywebserver.h" 
 
 MyWebServer::MyWebServer(fs::LittleFSFS& sysFS, fs::LittleFSFS& configFS, AsyncWebServer *server, DNSServer* dns): 
-        sysFS(sysFS),
-        configFS(configFS),
         server(server), 
         dns(dns), 
+        sysFS(sysFS),
+        configFS(configFS),
         DoReboot(false),
         RequestRebootTime(0) {
   

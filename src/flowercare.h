@@ -38,8 +38,8 @@ class FlowerCareDevice {
         firmwareVersion(""),
         lastLiveDataUpdate(0),
         lastBatteryUpdate(0),
-        lastRead(0),
         failedReads(0),
+        lastRead(0),
         alias(alias)
         {}
 };

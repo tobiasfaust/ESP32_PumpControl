@@ -90,7 +90,7 @@ void IRAM_ATTR flowControl::isrHandler(void* arg) {
   int idx = findIndexByGpio(static_cast<gpio_num_t>(gpio));
   if (idx >= 0 && flowControlItems.at(idx).enabled && (millis() - flowControlItems.at(idx).lastImpulseTime > 10)) { // Entprellung 10ms
     // Increment the pulse count for the corresponding flow control item
-    flowControlItems.at(idx).count++;
+    flowControlItems.at(idx).count = flowControlItems.at(idx).count + 1;
     flowControlItems.at(idx).lastImpulseTime = millis();
   }
 }

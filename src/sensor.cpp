@@ -204,7 +204,6 @@ void sensor::loop_hcsr04() {
     }
     
     uint16_t raw = 0;
-    uint8_t  level = 0;
     JsonDocument json;
     JsonArray rows = json.to<JsonArray>();
     
