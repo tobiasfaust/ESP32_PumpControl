@@ -4,7 +4,6 @@ OLED::OLED() : enabled(false) {};
 
 void OLED::init(uint8_t sda, uint8_t scl, uint8_t i2cAddress, uint8_t type, bool flipvertically) {
   
-  this->SensorLevel = 0;
   this->pin_sda = sda;
   this->pin_scl = scl;
   this->i2cAddress = i2cAddress;
@@ -13,12 +12,16 @@ void OLED::init(uint8_t sda, uint8_t scl, uint8_t i2cAddress, uint8_t type, bool
 
   Config->logN(4, "Starting OLED: I2c: 0x%02X, SDA: %d, SCL: %d, Type: %d )", this->i2cAddress, this->pin_sda, pin_scl, this->type);
   
-  // wenn ssd schon vorher initialisiert wurde, zerstoere das object zuerst, damit es neu mit den neuen Parametern initialisiert werden kann
-  if (this->ssd) {
-    delete this->ssd;
-    this->ssd = nullptr;
+  delete this->ssd;
+  this->ssd = nullptr;
+  if (type == 0) {
+    this->ssd = new SSD1306Wire(i2cAddress, sda, scl);
+  } else if (type == 1) {
+    this->ssd = new SH1106(i2cAddress, sda, scl);
+  } else {
+    Config->logN(1, "Unsupported OLED type: %d", type);
+    return;
   }
-  ssd = new OLEDWrapper(this->pin_sda, this->pin_scl, this->i2cAddress);
   
   if (this->ssd->init()) {
     if(this->flipvertically) {
@@ -29,31 +32,34 @@ void OLED::init(uint8_t sda, uint8_t scl, uint8_t i2cAddress, uint8_t type, bool
     Config->logN(3, "OLED Ready");
   } else {
     Config->logN(1, "OLED failed to initialize");
+    delete this->ssd;
+    this->ssd = nullptr;
   }
-  this->enabled = false;
 }
 
 void OLED::Enable(bool e) {
   Config->logN(3, (e?"OLED enabled":"OLED disabled"));
   this->enabled = e;
+  if (e) this->UpdateAll();
 }
 
 void OLED::loop() {
-  if (Config->EnabledOled() != this->GetEnabled()) {
-    if (Config->EnabledOled()) this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
+  if (!Config->EnabledOled()) {
+    if (this->enabled) this->Enable(false);
+    return;
   }
 
-  if (this->type != Config->GetOledType()) {
-     this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
-  }
-
-  if (this->flipvertically != Config->GetOledFlipVertically()) {
-     this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
+  if (!this->enabled) {
+    this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
+    this->Enable(true);
+  } else if (this->type != Config->GetOledType() || this->flipvertically != Config->GetOledFlipVertically()) {
+    this->init(Config->GetPinSDA(), Config->GetPinSCL(), Config->GetI2cOLED(), Config->GetOledType(), Config->GetOledFlipVertically());
   }
 }
-
 void OLED::reinit() {
-  this->init(this->pin_sda, this->pin_scl, this->i2cAddress, this->type, this->flipvertically);
+  if (this->enabled) {
+    this->init(this->pin_sda, this->pin_scl, this->i2cAddress, this->type, this->flipvertically);
+  }
 }
 
 void OLED::SetIP(String ip) {
@@ -89,7 +95,7 @@ void OLED::SetWiFiConnected(bool c) {
 void OLED::SetMqttConnected(bool c) {
   if(this->MqttConnected != c) {
     this->MqttConnected = c;
-    if (this->enabled) { display_MqttConnectInfo(); }
+    if (this->ssd && this->enabled) { display_MqttConnectInfo(); }
     Config->logN(3, "OLED: Change MQTT Connect Status to %s", c?"true":"false");
   }
 }
@@ -205,131 +211,5 @@ void OLED::display_wifibars() {
     }
   } else {
     // Draw a not connected sign.
-  }
-}
-
-//##########################################################
-
-OLEDWrapper::OLEDWrapper(uint8_t sda, uint8_t scl, uint8_t i2cAddress) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = new SSD1306Wire(i2cAddress, sda, scl);
-    this->oled = ssd;
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd= new SH1106(i2cAddress, sda, scl);
-    this->oled = ssd;
-  }  
-}
-
-bool OLEDWrapper::init() {
-  bool ret = false;
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ret = ssd->init();    
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ret = ssd->init();
-  }
-  return ret;
-}
-
-void OLEDWrapper::flipScreenVertically() {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->flipScreenVertically();
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->flipScreenVertically();
-  }
-}
-
-void OLEDWrapper::fillRect(int16_t x, int16_t y, int16_t width, int16_t height) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->fillRect(x, y, width, height);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->fillRect(x, y, width, height);
-  }
-}
-
-void OLEDWrapper::setColor(OLEDDISPLAY_COLOR color) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->setColor(color);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->setColor(color);
-  }
-}
-
-void OLEDWrapper::setTextAlignment(OLEDDISPLAY_TEXT_ALIGNMENT textAlignment) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->setTextAlignment(textAlignment);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->setTextAlignment(textAlignment);
-  }
-}
-
-void OLEDWrapper::setFont(const uint8_t *fontData) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->setFont(fontData);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->setFont(fontData);
-  }
-}
-
-void OLEDWrapper::drawString(int16_t x, int16_t y, String text) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->drawString(x, y, text);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->drawString(x, y, text);
-  }
-}
-
-void OLEDWrapper::drawHorizontalLine(int16_t x, int16_t y, int16_t length) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->drawHorizontalLine(x, y, length);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->drawHorizontalLine(x, y, length);
-  }
-}
-
-uint16_t OLEDWrapper::getStringWidth(String text) {
-  uint16_t ret = 0;
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ret = ssd->getStringWidth(text);
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ret = ssd->getStringWidth(text);
-  }
-  return ret;
-}
-
-void OLEDWrapper::clear(void) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->clear();
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->clear();
-  }
-}
-
-void OLEDWrapper::display(void) {
-  if (Config->GetOledType() == 0) {
-    SSD1306Wire* ssd = static_cast<SSD1306Wire*>(this->oled);
-    ssd->display();
-  } else if (Config->GetOledType() == 1) {
-    SH1106* ssd = static_cast<SH1106*>(this->oled);
-    ssd->display();
   }
 }
